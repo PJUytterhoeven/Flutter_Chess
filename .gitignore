@@ -1,0 +1,16 @@
+# Unity
+ChessAR/[Ll]ibrary/
+ChessAR/[Tt]emp/
+ChessAR/[Oo]bj/
+ChessAR/[Bb]uild/
+ChessAR/[Bb]uilds/
+ChessAR/[Ll]ogs/
+ChessAR/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+.vs/
+**/com.ptc.vuforia.engine-11.4.4.tgz
+# Flutter
+chess/.dart_tool/
+chess/build/
+chess/android/unityLibrary/
