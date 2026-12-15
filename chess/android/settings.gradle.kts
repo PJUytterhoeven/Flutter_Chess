@@ -23,4 +23,11 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.3.20" apply false
 }
 
+// Unity: de geëxporteerde Unity-library (Flutter Embed > Export project to Flutter app).
+// Zolang android/unityLibrary niet bestaat, bouwt de app zonder AR (zie lib/config.dart).
+if (file("unityLibrary").exists()) {
+    include(":unityLibrary")
+    include(":unityLibrary:xrmanifest.androidlib")
+}
+
 include(":app")

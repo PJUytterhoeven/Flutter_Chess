@@ -5,9 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.example.chess"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    namespace = "com.schaakopafstand.flutter_chess"
+    compileSdk = 36
+    // NDK installeren via Android Studio > SDK Manager > SDK Tools > NDK (Side by side)
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -16,10 +17,10 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.chess"
+        applicationId = "com.schaakopafstand.flutter_chess"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 29
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -42,4 +43,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Unity: alleen als android/unityLibrary bestaat
+    if (findProject(":unityLibrary") != null) {
+        implementation(project(":unityLibrary"))
+    }
 }

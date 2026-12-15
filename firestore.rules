@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Firestore-regels voor Schaak op Afstand.
+// Plak dit in Firebase console > Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Spelers: iedereen (ingelogd) mag lezen (ranking).
+    // Je mag je eigen profiel aanmaken en aanpassen.
+    // Bij het einde van een partij past de app ook ELO/statistieken van je
+    // tegenstander aan: dat mag, maar enkel voor die velden.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && (
+        request.auth.uid == uid ||
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['elo', 'wins', 'losses', 'draws'])
+      );
+    }
+
+    // Partijen
+    match /games/{gameId} {
+      allow read: if signedIn();
+
+      // Enkel als wit (maker van de partij)
+      allow create: if signedIn() && request.resource.data.whiteUid == request.auth.uid;
+
+      // Spelers van de partij mogen ze aanpassen,
+      // en iedereen mag een wachtende partij joinen als zwart.
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.players ||
+        (resource.data.status == 'waiting' &&
+         request.resource.data.blackUid == request.auth.uid)
+      );
+    }
+  }
+}
