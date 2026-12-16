@@ -52,6 +52,11 @@ public class ChessBridge : MonoBehaviour
         {
             arCamera = Camera.main;
         }
+
+#if UNITY_EDITOR
+        // Testen in de Editor (Play + webcam) zonder Flutter: beginstelling tonen
+        board.SetPosition("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+#endif
     }
 
     // ------------------------------------------------------------------
@@ -133,6 +138,17 @@ public class ChessBridge : MonoBehaviour
         boardTracked = true;
         board.RefreshHighlights();
         EmitTracking();
+
+        // Debug-info: hoeveel stukken, hoe groot en hoe ver staat het bord
+        Transform t = board.transform;
+        ChessPiece firstPiece = board.GetComponentInChildren<ChessPiece>(true);
+        Renderer first = firstPiece != null ? firstPiece.GetComponentInChildren<Renderer>(true) : null;
+        string info = "pieces=" + board.PieceCount
+            + " boardScale=" + t.lossyScale.x.ToString("F3")
+            + " boardSize=" + board.boardSize.ToString("F3")
+            + " dist=" + (arCamera != null ? Vector3.Distance(arCamera.transform.position, t.position).ToString("F2") : "?")
+            + " firstRenderer=" + (first != null ? first.name + " enabled=" + first.enabled + " active=" + first.gameObject.activeInHierarchy + " size=" + first.bounds.size.y.ToString("F3") + " shader=" + (first.sharedMaterial != null ? first.sharedMaterial.shader.name : "null") : "none");
+        Emit("status", new JObject { ["message"] = info });
     }
 
     public void TargetLost()

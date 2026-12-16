@@ -36,6 +36,10 @@ public class ChessBoardManager : MonoBehaviour
     [Tooltip("Schaal van de stukken (pas aan aan je modellen).")]
     public float pieceScale = 1f;
 
+    [Header("Material")]
+    [Tooltip("Materiaal voor placeholder-stukken en vakken. Wordt ingevuld door Chess AR > 1. Setup Scene. Zo komt de shader zeker mee in de build.")]
+    public Material pieceMaterial;
+
     [Header("Highlight Colors")]
     public Color selectedColor = new Color(0.2f, 0.8f, 0.2f);
     public Color targetColor = new Color(1f, 0.85f, 0.2f);
@@ -50,6 +54,9 @@ public class ChessBoardManager : MonoBehaviour
     private Coroutine moveRoutine;
 
     private const string Files = "abcdefgh";
+
+    // Voor debug-info naar Flutter
+    public int PieceCount => pieces.Count;
 
     void Awake()
     {
@@ -115,6 +122,8 @@ public class ChessBoardManager : MonoBehaviour
                 Destroy(quad.GetComponent<MeshCollider>());
                 BoxCollider box = quad.AddComponent<BoxCollider>();
                 box.size = new Vector3(1, 1, 0.01f);
+
+                if (pieceMaterial != null) quad.GetComponent<Renderer>().sharedMaterial = pieceMaterial;
 
                 BoardSquare boardSquare = quad.AddComponent<BoardSquare>();
                 boardSquare.squareName = name;
@@ -268,7 +277,9 @@ public class ChessBoardManager : MonoBehaviour
         // Primitives hebben hun midden in het midden: optillen zodat ze op het bord staan
         float height = shape == PrimitiveType.Cube ? size.y : size.y * 2f;
         body.transform.localPosition = new Vector3(0, height * s / 2f, 0);
-        body.GetComponent<Renderer>().material.color = char.IsUpper(type) ? new Color(0.95f, 0.92f, 0.85f) : new Color(0.15f, 0.12f, 0.1f);
+        Renderer bodyRenderer = body.GetComponent<Renderer>();
+        if (pieceMaterial != null) bodyRenderer.sharedMaterial = pieceMaterial;
+        bodyRenderer.material.color = char.IsUpper(type) ? new Color(0.95f, 0.92f, 0.85f) : new Color(0.15f, 0.12f, 0.1f);
         return root;
     }
 

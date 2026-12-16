@@ -74,6 +74,7 @@ public static class ChessSetup
         float targetWidth = ReadTargetWidth();
         manager.boardSize = targetWidth * 2f / 3f;
         manager.boardCenter = Vector3.zero;
+        manager.pieceMaterial = GetOrCreatePieceMaterial();
         EditorUtility.SetDirty(manager);
 
         // --- FlutterBridge ---------------------------------------------
@@ -140,6 +141,26 @@ public static class ChessSetup
         Debug.Log("Chess AR: Android-instellingen toegepast.");
         EditorUtility.DisplayDialog("Chess AR",
             "Android-instellingen toegepast:\n- IL2CPP, alleen ARM64\n- Min API 29, target Automatic\n- Entry point: Activity\n- Alleen OpenGLES3\n- Portrait\n- Export Project aan\n\nVolgende stap: Flutter Embed > Export project to Flutter app\n-> map chess/android/unityLibrary", "OK");
+    }
+
+    // Een echt materiaal-asset (URP Lit) dat in de scène gebruikt wordt,
+    // zodat Unity de shader zeker meeneemt in de Android-build.
+    private static Material GetOrCreatePieceMaterial()
+    {
+        const string path = "Assets/Materials/ChessPiece.mat";
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material != null) return material;
+
+        if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+        {
+            AssetDatabase.CreateFolder("Assets", "Materials");
+        }
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        material = new Material(shader);
+        AssetDatabase.CreateAsset(material, path);
+        AssetDatabase.SaveAssets();
+        return material;
     }
 
     private static void RemoveListeners(UnityEngine.Events.UnityEvent unityEvent, Object target)
