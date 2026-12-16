@@ -14,3 +14,6 @@ ChessAR/[Uu]ser[Ss]ettings/
 chess/.dart_tool/
 chess/build/
 chess/android/unityLibrary/
+
+# Gedownloade Unity-packages
+*.unitypackage

@@ -2,6 +2,12 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Unity: alleen actief zodra Unity geëxporteerd is naar android/unityLibrary
+        if (rootProject.file("unityLibrary").exists()) {
+            flatDir {
+                dirs(rootProject.file("unityLibrary/libs"))
+            }
+        }
     }
 }
 
