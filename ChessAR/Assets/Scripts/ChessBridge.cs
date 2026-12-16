@@ -46,12 +46,28 @@ public class ChessBridge : MonoBehaviour
         EnhancedTouchSupport.Disable();
     }
 
+    void Awake()
+    {
+        // Enkel tonen als Vuforia het bord echt ziet (TRACKED).
+        // Standaard blijft de inhoud ook zichtbaar bij EXTENDED_TRACKED / LIMITED,
+        // waardoor de stukken op je scherm blijven als je wegkijkt.
+        foreach (DefaultObserverEventHandler handler in FindObjectsByType<DefaultObserverEventHandler>(FindObjectsSortMode.None))
+        {
+            handler.StatusFilter = DefaultObserverEventHandler.TrackingStatusFilter.Tracked;
+        }
+    }
+
     void Start()
     {
         if (arCamera == null)
         {
             arCamera = Camera.main;
         }
+
+#if UNITY_EDITOR
+        // Testen in de Editor (Play + webcam) zonder Flutter: beginstelling tonen
+        board.SetPosition("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+#endif
     }
 
     // ------------------------------------------------------------------
@@ -82,16 +98,25 @@ public class ChessBridge : MonoBehaviour
         string lastMove = (string)data["lastMove"];
         bool animate = (bool?)data["animate"] ?? false;
 
-        if (animate && !string.IsNullOrEmpty(lastMove) && currentFen != "")
+        try
         {
-            // Zet van de tegenstander (of jezelf) laten bewegen
-            board.AnimateMove(lastMove, fen);
+            if (animate && !string.IsNullOrEmpty(lastMove) && currentFen != "")
+            {
+                // Zet van de tegenstander (of jezelf) laten bewegen
+                board.AnimateMove(lastMove, fen);
+            }
+            else
+            {
+                board.SetPosition(fen);
+            }
+            currentFen = fen;
+            Emit("status", new JObject { ["message"] = "LoadGame ok" });
         }
-        else
+        catch (System.Exception e)
         {
-            board.SetPosition(fen);
+            // Fout doorsturen naar Flutter (zichtbaar in de flutter run-console)
+            Emit("error", new JObject { ["message"] = "LoadGame: " + e.Message });
         }
-        currentFen = fen;
     }
 
     [Preserve]
@@ -122,13 +147,26 @@ public class ChessBridge : MonoBehaviour
     public void TargetFound()
     {
         boardTracked = true;
+        board.SetVisible(true);
         board.RefreshHighlights();
         EmitTracking();
+
+        // Debug-info: hoeveel stukken, hoe groot en hoe ver staat het bord
+        Transform t = board.transform;
+        ChessPiece firstPiece = board.GetComponentInChildren<ChessPiece>(true);
+        Renderer first = firstPiece != null ? firstPiece.GetComponentInChildren<Renderer>(true) : null;
+        string info = "pieces=" + board.PieceCount
+            + " boardScale=" + t.lossyScale.x.ToString("F3")
+            + " boardSize=" + board.boardSize.ToString("F3")
+            + " dist=" + (arCamera != null ? Vector3.Distance(arCamera.transform.position, t.position).ToString("F2") : "?")
+            + " firstRenderer=" + (first != null ? first.name + " enabled=" + first.enabled + " active=" + first.gameObject.activeInHierarchy + " size=" + first.bounds.size.y.ToString("F3") + " shader=" + (first.sharedMaterial != null ? first.sharedMaterial.shader.name : "null") : "none");
+        Emit("status", new JObject { ["message"] = info });
     }
 
     public void TargetLost()
     {
         boardTracked = false;
+        board.SetVisible(false);
         EmitTracking();
     }
 

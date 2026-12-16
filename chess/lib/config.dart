@@ -6,7 +6,7 @@
 /// Zolang dit `false` is, toont het speelscherm een 2D-bord in Flutter.
 /// Zo kunnen jullie de app (login, lobby, zetten, ELO) al testen op een
 /// emulator, zonder AR.
-const bool useAr = false;
+const bool useAr = true;
 
 /// Naam van het GameObject in de Unity-scène waarop ChessBridge.cs staat.
 const String unityBridge = 'FlutterBridge';
