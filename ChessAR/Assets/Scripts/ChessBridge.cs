@@ -46,6 +46,17 @@ public class ChessBridge : MonoBehaviour
         EnhancedTouchSupport.Disable();
     }
 
+    void Awake()
+    {
+        // Enkel tonen als Vuforia het bord echt ziet (TRACKED).
+        // Standaard blijft de inhoud ook zichtbaar bij EXTENDED_TRACKED / LIMITED,
+        // waardoor de stukken op je scherm blijven als je wegkijkt.
+        foreach (DefaultObserverEventHandler handler in FindObjectsByType<DefaultObserverEventHandler>(FindObjectsSortMode.None))
+        {
+            handler.StatusFilter = DefaultObserverEventHandler.TrackingStatusFilter.Tracked;
+        }
+    }
+
     void Start()
     {
         if (arCamera == null)
@@ -136,6 +147,7 @@ public class ChessBridge : MonoBehaviour
     public void TargetFound()
     {
         boardTracked = true;
+        board.SetVisible(true);
         board.RefreshHighlights();
         EmitTracking();
 
@@ -154,6 +166,7 @@ public class ChessBridge : MonoBehaviour
     public void TargetLost()
     {
         boardTracked = false;
+        board.SetVisible(false);
         EmitTracking();
     }
 

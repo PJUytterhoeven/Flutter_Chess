@@ -55,6 +55,9 @@ public class ChessBoardManager : MonoBehaviour
 
     private const string Files = "abcdefgh";
 
+    // Is het bord zichtbaar (door Vuforia herkend)?
+    private bool isVisible = false;
+
     // Voor debug-info naar Flutter
     public int PieceCount => pieces.Count;
 
@@ -250,6 +253,9 @@ public class ChessBoardManager : MonoBehaviour
         ChessPiece piece = go.AddComponent<ChessPiece>();
         piece.pieceType = type;
         piece.square = square;
+
+        // Nieuw stuk terwijl het bord niet gezien wordt? Dan nog niet tonen.
+        SetRenderersEnabled(go, isVisible);
         return piece;
     }
 
@@ -316,7 +322,11 @@ public class ChessBoardManager : MonoBehaviour
         highlightTargets = targets;
         foreach (var pair in squares)
         {
-            if (pair.Key == from)
+            if (!isVisible)
+            {
+                pair.Value.SetHighlight(false, Color.clear);
+            }
+            else if (pair.Key == from)
             {
                 pair.Value.SetHighlight(true, selectedColor);
             }
@@ -328,6 +338,35 @@ public class ChessBoardManager : MonoBehaviour
             {
                 pair.Value.SetHighlight(false, Color.clear);
             }
+        }
+    }
+
+    // Stukken tonen/verbergen (aangeroepen door ChessBridge bij Target Found/Lost)
+    public void SetVisible(bool visible)
+    {
+        isVisible = visible;
+        foreach (ChessPiece piece in pieces.Values)
+        {
+            if (piece != null) SetRenderersEnabled(piece.gameObject, visible);
+        }
+        if (!visible)
+        {
+            foreach (BoardSquare square in squares.Values)
+            {
+                square.SetHighlight(false, Color.clear);
+            }
+        }
+    }
+
+    private static void SetRenderersEnabled(GameObject go, bool enabled)
+    {
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            r.enabled = enabled;
+        }
+        foreach (Collider c in go.GetComponentsInChildren<Collider>(true))
+        {
+            c.enabled = enabled;
         }
     }
 
