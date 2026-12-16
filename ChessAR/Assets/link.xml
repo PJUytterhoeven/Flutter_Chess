@@ -1,0 +1,12 @@
+<!--
+  Zorgt dat IL2CPP (code stripping) de collider-types niet weghaalt.
+  GameObject.CreatePrimitive (placeholder-stukken en vakken) heeft ze nodig,
+  anders mislukt het maken van de stukken op de gsm.
+-->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule" preserve="all" />
+  <assembly fullname="UnityEngine.CoreModule">
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+  </assembly>
+</linker>

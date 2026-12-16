@@ -82,16 +82,25 @@ public class ChessBridge : MonoBehaviour
         string lastMove = (string)data["lastMove"];
         bool animate = (bool?)data["animate"] ?? false;
 
-        if (animate && !string.IsNullOrEmpty(lastMove) && currentFen != "")
+        try
         {
-            // Zet van de tegenstander (of jezelf) laten bewegen
-            board.AnimateMove(lastMove, fen);
+            if (animate && !string.IsNullOrEmpty(lastMove) && currentFen != "")
+            {
+                // Zet van de tegenstander (of jezelf) laten bewegen
+                board.AnimateMove(lastMove, fen);
+            }
+            else
+            {
+                board.SetPosition(fen);
+            }
+            currentFen = fen;
+            Emit("status", new JObject { ["message"] = "LoadGame ok" });
         }
-        else
+        catch (System.Exception e)
         {
-            board.SetPosition(fen);
+            // Fout doorsturen naar Flutter (zichtbaar in de flutter run-console)
+            Emit("error", new JObject { ["message"] = "LoadGame: " + e.Message });
         }
-        currentFen = fen;
     }
 
     [Preserve]
