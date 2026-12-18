@@ -326,18 +326,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChessBoardManager
   boardSize: 0.2
   boardCenter: {x: 0, y: 0, z: 0}
-  whiteKing: {fileID: 0}
-  whiteQueen: {fileID: 0}
-  whiteRook: {fileID: 0}
-  whiteBishop: {fileID: 0}
-  whiteKnight: {fileID: 0}
-  whitePawn: {fileID: 0}
-  blackKing: {fileID: 0}
-  blackQueen: {fileID: 0}
-  blackRook: {fileID: 0}
-  blackBishop: {fileID: 0}
-  blackKnight: {fileID: 0}
-  blackPawn: {fileID: 0}
+  whiteKing: {fileID: 1787898323093450232, guid: 9513757422249d0458778fbf3bc1f350, type: 3}
+  whiteQueen: {fileID: 6072892531624153365, guid: deefd4e1e3f4acc49a5b5454026ad842, type: 3}
+  whiteRook: {fileID: 1485970730811483106, guid: 21c842924e196b142b423f29d61dabf0, type: 3}
+  whiteBishop: {fileID: 5161174586813520828, guid: b4d6fa244152d0649a89521a528eb11d, type: 3}
+  whiteKnight: {fileID: 1962979378119513726, guid: 891c6706b4e45c7499b64f4749d0b1f1, type: 3}
+  whitePawn: {fileID: 4768327310504676354, guid: c5ede04bb91b50f49a65a50ce2691d14, type: 3}
+  blackKing: {fileID: 3400176874556678422, guid: e47c7bcffdde5fc489e1a02b7352e20a, type: 3}
+  blackQueen: {fileID: 3951499934350146793, guid: 0e216c1bb0a7c0b4794f5a918abc7881, type: 3}
+  blackRook: {fileID: 7448572076302332505, guid: 3be6423d8120459478dfa4f87d811655, type: 3}
+  blackBishop: {fileID: 8622039422090928685, guid: eaaad1e5ab936b849a052f3dba465dd5, type: 3}
+  blackKnight: {fileID: 7038164933193597591, guid: 8a883c9ef46391e48b2edd08e2f20de8, type: 3}
+  blackPawn: {fileID: 1112574743782119714, guid: d4aa5999f13a63449aaafbee5e466e62, type: 3}
   pieceScale: 1
   pieceMaterial: {fileID: 2100000, guid: 939eee6b48e563b4591b79a730d5517d, type: 2}
   selectedColor: {r: 0.2, g: 0.8, b: 0.2, a: 1}
