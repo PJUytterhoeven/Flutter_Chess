@@ -10,7 +10,7 @@ using UnityEngine;
 // Menu: Chess AR > 3. Create Piece Prefabs
 //
 // Resultaat:
-//   Assets/Prefabs/Pieces/White_King.prefab ... Black_Pawn.prefab
+//   Assets/Pieces/White_King.prefab ... Black_Pawn.prefab
 //   Assets/Materials/Piece_White.mat en Piece_Black.mat
 // en de prefabs worden ingevuld bij ChessBoardManager (object "Board").
 //
@@ -21,7 +21,7 @@ using UnityEngine;
 // echte grootte van een vak (boardSize / 8).
 public static class ChessPieceBuilder
 {
-    private const string PrefabFolder = "Assets/Prefabs/Pieces";
+    private const string PrefabFolder = "Assets/Pieces";
 
     [MenuItem("Chess AR/3. Create Piece Prefabs")]
     public static void CreatePiecePrefabs()
@@ -29,7 +29,6 @@ public static class ChessPieceBuilder
         ChessBoardManager manager = Object.FindFirstObjectByType<ChessBoardManager>();
         float squareSize = manager != null ? manager.boardSize / 8f : 0.025f;
 
-        EnsureFolder("Assets/Prefabs");
         EnsureFolder(PrefabFolder);
         EnsureFolder("Assets/Materials");
 
