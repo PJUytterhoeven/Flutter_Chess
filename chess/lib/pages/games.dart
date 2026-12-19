@@ -18,7 +18,14 @@ class GamesPage extends StatefulWidget {
 class _GamesPageState extends State<GamesPage> {
   final gameRepository = GameRepository();
   final playerRepository = PlayerRepository();
+  late final Stream<List<ChessGame>> myGamesStream;
   bool isBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    myGamesStream = gameRepository.watchMyGames();
+  }
 
   Future<void> _newGame() async {
     setState(() => isBusy = true);
@@ -105,7 +112,7 @@ class _GamesPageState extends State<GamesPage> {
         ),
         Expanded(
           child: StreamBuilder<List<ChessGame>>(
-            stream: gameRepository.watchMyGames(),
+            stream: myGamesStream,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Center(child: Text('Fout: ${snapshot.error}'));

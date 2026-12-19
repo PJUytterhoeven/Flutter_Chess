@@ -4,17 +4,30 @@ import '../models/player.dart';
 import '../repositories/player_repository.dart';
 
 /// Ranking: alle spelers gesorteerd op ELO.
-class RankingPage extends StatelessWidget {
+class RankingPage extends StatefulWidget {
   const RankingPage({super.key});
 
   @override
+  State<RankingPage> createState() => _RankingPageState();
+}
+
+class _RankingPageState extends State<RankingPage> {
+  final playerRepository = PlayerRepository();
+  late final Stream<List<Player>> rankingStream;
+
+  @override
+  void initState() {
+    super.initState();
+    rankingStream = playerRepository.watchRanking();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final playerRepository = PlayerRepository();
     final myUid = playerRepository.uid;
     final theme = Theme.of(context);
 
     return StreamBuilder<List<Player>>(
-      stream: playerRepository.watchRanking(),
+      stream: rankingStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Fout: ${snapshot.error}'));

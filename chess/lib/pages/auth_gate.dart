@@ -5,17 +5,35 @@ import '../services/auth_service.dart';
 import 'home.dart';
 import 'login.dart';
 
-/// Toont de login of de app, afhankelijk van of je ingelogd bent.
-class AuthGate extends StatelessWidget {
+/// Toont de login of de app, afhankelijk van of je ingelogd bent
+/// (zoals de AuthGate in workshop 2).
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final authService = AuthService();
+  State<AuthGate> createState() => _AuthGateState();
+}
 
+class _AuthGateState extends State<AuthGate> {
+  final authService = AuthService();
+
+  /// Eén keer opgevraagd: een rebuild maakt geen nieuwe stream aan.
+  late final Stream<User?> authStream;
+
+  @override
+  void initState() {
+    super.initState();
+    authStream = authService.authStateChanges;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      stream: authService.authStateChanges,
+      stream: authStream,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(body: Center(child: Text('Fout: ${snapshot.error}')));
+        }
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),

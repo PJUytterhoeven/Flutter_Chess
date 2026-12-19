@@ -58,9 +58,6 @@ public class ChessBoardManager : MonoBehaviour
     // Is het bord zichtbaar (door Vuforia herkend)?
     private bool isVisible = false;
 
-    // Voor debug-info naar Flutter
-    public int PieceCount => pieces.Count;
-
     void Awake()
     {
         prefabs.Add('K', whiteKing);
