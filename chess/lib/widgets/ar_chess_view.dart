@@ -110,6 +110,7 @@ class _ArChessViewState extends State<ArChessView> {
   }
 
   void _onUnityMessage(String raw) {
+    if (!mounted || _ended) return; // pagina al gesloten
     debugPrint('Van Unity: $raw'); // zichtbaar in de flutter run-console
     final Map<String, dynamic> event;
     try {
@@ -132,11 +133,9 @@ class _ArChessViewState extends State<ArChessView> {
         widget.onSquareTapped(event['square'] as String);
       case 'error':
         debugPrint('Unity error: ${event['message']}');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Unity: ${event['message']}')),
-          );
-        }
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Unity: ${event['message']}')));
     }
   }
 

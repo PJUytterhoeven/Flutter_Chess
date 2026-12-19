@@ -17,7 +17,14 @@ class LobbyPage extends StatefulWidget {
 
 class _LobbyPageState extends State<LobbyPage> {
   final gameRepository = GameRepository();
+  late final Stream<ChessGame?> gameStream;
   bool hasNavigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    gameStream = gameRepository.watchGame(widget.gameId);
+  }
 
   void _goToGame() {
     if (hasNavigated) return;
@@ -45,7 +52,7 @@ class _LobbyPageState extends State<LobbyPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Lobby')),
       body: StreamBuilder<ChessGame?>(
-        stream: gameRepository.watchGame(widget.gameId),
+        stream: gameStream,
         builder: (context, snapshot) {
           final game = snapshot.data;
           if (game == null) {

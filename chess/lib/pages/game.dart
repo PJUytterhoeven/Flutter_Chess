@@ -27,6 +27,11 @@ class GamePage extends StatefulWidget {
 class _GamePageState extends State<GamePage> {
   final gameRepository = GameRepository();
 
+  /// De stream wordt één keer aangemaakt (zoals in workshop 2).
+  /// Zo opent een setState (bv. een vak selecteren) geen nieuwe
+  /// Firestore-listener.
+  late final Stream<ChessGame?> gameStream;
+
   String? selectedSquare;
   List<String> targets = [];
   bool showAr = useAr;
@@ -36,6 +41,12 @@ class _GamePageState extends State<GamePage> {
   bool seenActive = false;
 
   String get myUid => gameRepository.uid;
+
+  @override
+  void initState() {
+    super.initState();
+    gameStream = gameRepository.watchGame(widget.gameId);
+  }
 
   Future<void> _onSquareTapped(ChessGame game, String square) async {
     if (isSaving) return;
@@ -180,7 +191,7 @@ class _GamePageState extends State<GamePage> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<ChessGame?>(
-      stream: gameRepository.watchGame(widget.gameId),
+      stream: gameStream,
       builder: (context, snapshot) {
         final game = snapshot.data;
         if (game == null) {

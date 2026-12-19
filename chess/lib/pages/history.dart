@@ -6,16 +6,29 @@ import '../widgets/game_card.dart';
 import 'game.dart';
 
 /// Geschiedenis: afgelopen partijen met uitslag en ELO-wijziging.
-class HistoryPage extends StatelessWidget {
+class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
 
   @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  final gameRepository = GameRepository();
+  late final Stream<List<ChessGame>> myGamesStream;
+
+  @override
+  void initState() {
+    super.initState();
+    myGamesStream = gameRepository.watchMyGames();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final gameRepository = GameRepository();
     final myUid = gameRepository.uid;
 
     return StreamBuilder<List<ChessGame>>(
-      stream: gameRepository.watchMyGames(),
+      stream: myGamesStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Fout: ${snapshot.error}'));

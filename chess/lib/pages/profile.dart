@@ -15,6 +15,13 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final authService = AuthService();
   final playerRepository = PlayerRepository();
+  late final Stream<Player?> playerStream;
+
+  @override
+  void initState() {
+    super.initState();
+    playerStream = playerRepository.watchPlayer(playerRepository.uid);
+  }
 
   Future<void> _editName(Player player) async {
     final controller = TextEditingController(text: player.displayName);
@@ -54,7 +61,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final theme = Theme.of(context);
 
     return StreamBuilder<Player?>(
-      stream: playerRepository.watchPlayer(playerRepository.uid),
+      stream: playerStream,
       builder: (context, snapshot) {
         final player = snapshot.data;
         if (player == null) {
@@ -77,6 +84,7 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 Text(player.displayName, style: theme.textTheme.headlineSmall),
                 IconButton(
+                  tooltip: 'Naam aanpassen',
                   onPressed: () => _editName(player),
                   icon: const Icon(Icons.edit),
                 ),
