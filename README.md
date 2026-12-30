@@ -1,74 +1,117 @@
 # Schaak op Afstand
 
-Schaakapp waarin twee spelers op verschillende plaatsen tegen elkaar spelen, elk op een eigen geprint bord. Via AR (Unity + Vuforia) staan de stukken in 3D op het bord. Doet je tegenstander een zet, dan zie je dat stuk over jouw bord bewegen. Na elke partij wordt de ELO-rating aangepast.
+Schaakapp voor Android waarin twee spelers op verschillende plaatsen tegen elkaar spelen, elk op een eigen geprint bord. Via AR (Unity + Vuforia) staan de stukken in 3D op het bord. Doet je tegenstander een zet, dan zie je dat stuk over jouw bord bewegen.
 
 Team: Pieter Jan Uytterhoeven, Mathias Broeckx
 
-**Eerst lezen:** [docs/STAPPENPLAN.md](docs/STAPPENPLAN.md). Daar staat wat je zelf moet doen (Firebase, flutterfire, Unity).
+## Functies
+
+- Registreren en inloggen met e-mail en wachtwoord
+- Partij starten en je tegenstander uitnodigen met een code van 6 tekens
+- Spelen in AR op een geprint bord, of op een 2D-bord in de app
+- Controle van alle zetten, met schaakmat, remise, promotie en opgeven
+- ELO-rating, ranking, statistieken en geschiedenis van je partijen
 
 ## Stack
 
 | Onderdeel | Technologie |
 | --- | --- |
-| App | Flutter 3.44 (alleen Android) |
+| App | Flutter 3.44 (Android) |
 | Login | Firebase Authentication (e-mail/wachtwoord) |
 | Data | Cloud Firestore |
-| Schaakregels | Dart-pakket [`chess`](https://pub.dev/packages/chess) (in Flutter) |
+| Schaakregels | Dart-pakket [`chess`](https://pub.dev/packages/chess) |
 | AR | Unity 6.3 LTS + Vuforia 11.4.4 (Image Target), ingebed met `flutter_embed_unity` 2.0.0 |
+
+## Vereisten
+
+- Flutter 3.44 of hoger
+- Android Studio met Android SDK 36 en NDK 28.2.13676358
+- Voor AR: Unity 6000.3.24f1 met Android Build Support, en een Android-toestel (ARM64, Android 10 of hoger)
+
+De Firebase-configuratie en de Vuforia-database zitten in de repository.
+
+## Installeren
+
+```bash
+git clone https://github.com/PJUytterhoeven/Flutter_Chess.git
+cd Flutter_Chess/chess
+flutter pub get
+```
+
+Gebruik op Windows een pad zonder `&`, anders mislukt de Gradle-build.
+
+## App starten met AR
+
+1. Open de map `ChessAR` in Unity en open de scène `Assets/Scenes/SampleScene`.
+2. Kies **Chess AR → 2. Apply Android Settings**. Dit schakelt over naar Android en zet de exportinstellingen goed.
+3. Kies **Flutter Embed → Export project to flutter app (Android)** en selecteer de map `chess/android/unityLibrary`.
+4. Zet in `chess/android/unityLibrary/proguard-unity.txt` een `#` voor `-ignorewarnings`.
+5. Sluit een Android-toestel aan en start de app:
+
+```bash
+cd chess
+flutter run
+```
+
+Na een wijziging in Unity exporteer je opnieuw en voer je `flutter clean` uit voor je de app start.
+
+## App starten zonder AR
+
+Zonder Unity-export draait de app met een 2D-bord, ook op een emulator. Zet in `chess/lib/config.dart`:
+
+```dart
+const bool useAr = false;
+```
+
+Start daarna de app met `flutter run` vanuit de map `chess`.
+
+## Spelen
+
+1. Print [`docs/chess_board_target.jpg`](docs/chess_board_target.jpg) vierkant af, bij voorkeur op A3 (ongeveer 30 × 30 cm).
+2. Speler 1 kiest **Nieuwe partij** en deelt de code. Speler 1 speelt met wit.
+3. Speler 2 kiest **Partij joinen** en geeft de code in.
+4. Richt de camera op het bord, tik op een stuk en daarna op een opgelicht vak. Wit zit aan de kant van rij 1, zwart aan de kant van rij 8.
+
+Met het icoon rechtsboven wissel je tussen AR en het 2D-bord.
+
+## Testen
+
+```bash
+cd chess
+flutter analyze
+flutter test
+```
+
+## Eigen Firebase-project gebruiken
+
+1. Maak een Firebase-project met **Authentication** (Email/Password) en **Cloud Firestore**.
+2. Publiceer de regels uit [`firestore.rules`](firestore.rules) in de Firebase-console.
+3. Voer `flutterfire configure` uit in de map `chess` en kies enkel Android.
 
 ## Mappenstructuur
 
-Zelfde opbouw als in de cursus (workshop 2 en 3):
-
 ```text
-chess/                       Flutter-project
- lib/
-   main.dart                  Firebase starten, thema, AuthGate
-   config.dart                useAr (AR aan/uit), startElo, eloK
-   firebase_options.dart      wordt gemaakt door `flutterfire configure`
-   models/
-     player.dart              users/{uid}
-     chess_game.dart          games/{gameId}
-   services/
-     auth_service.dart        Firebase Auth
-     chess_rules.dart         schaakregels (pakket chess)
-     elo_service.dart         ELO-berekening
-   repositories/
-     player_repository.dart   spelers, ranking
-     game_repository.dart     partij maken/joinen, zetten (transactie), opgeven, ELO
-   pages/
-     auth_gate.dart           login of home
-     login.dart               inloggen / registreren
-     home.dart                NavigationBar + IndexedStack
-     games.dart               lopende partijen, nieuwe partij, joinen met code
-     lobby.dart               code delen, wachten op tegenstander
-     game.dart                speelscherm (AR of 2D) + Flutter-balk
-     history.dart             afgelopen partijen
-     ranking.dart             spelers op ELO
-     profile.dart             statistieken, naam, uitloggen
-   widgets/
-     ar_chess_view.dart       EmbedUnity + bridge (sessionId, RequestReady)
-     chess_board.dart         2D-bord (test zonder AR)
-     game_status_bar.dart     beurt, laatste zet, opgeven
-     game_card.dart           partij in een lijst
- test/                       unit tests (schaakregels, ELO)
- android/                    Gradle-instellingen voor Unity, MainActivity
-ChessAR/                     Unity-project (Vuforia)
-  Assets/Scripts/            C#-scripts (ChessBridge, ChessBoardManager, ...)
-docs/
-  STAPPENPLAN.md             wat je zelf moet doen
-  UNITY_SETUP.md             Unity-project opzetten en exporteren
-  chess_board_target.jpg     af te drukken bord = Vuforia Image Target
-firestore.rules              Firestore-beveiligingsregels
+chess/                Flutter-app
+  lib/
+    config.dart       instellingen (AR aan/uit, ELO)
+    models/           speler en partij
+    services/         login, schaakregels, ELO-berekening
+    repositories/     lezen en schrijven in Firestore
+    pages/            schermen
+    widgets/          AR-view, 2D-bord, statusbalk, partijkaart
+  test/               unit tests (schaakregels, ELO)
+  android/            Android-project, met plaats voor de Unity-export
+ChessAR/              Unity-project (Vuforia)
+  Assets/Scripts/     bord, stukken en communicatie met Flutter
+docs/                 af te drukken bord en Unity-documentatie
+firestore.rules       beveiligingsregels van Firestore
 ```
 
-## Firestore
+## Datamodel (Firestore)
 
 **users/{uid}**: `displayName`, `elo`, `wins`, `losses`, `draws`
 
-**games/{gameId}**: `code`, `whiteUid`, `blackUid`, `fen`, `moves`, `lastMove`, `turn`, `status`, `winnerUid`
-
-Extra velden (niet in het oorspronkelijke plan): `players` (om "mijn partijen" op te vragen), `whiteName`, `blackName`, `lastMoveSan`, `endReason`, `whiteEloChange`, `blackEloChange`, `createdAt`, `updatedAt`.
+**games/{gameId}**: `code`, `whiteUid`, `blackUid`, `fen`, `moves`, `lastMove`, `turn`, `status`, `winnerUid`, `players`, `whiteName`, `blackName`, `lastMoveSan`, `endReason`, `whiteEloChange`, `blackEloChange`, `createdAt`, `updatedAt`.
 
 - `status`: `waiting` → `active` → `finished` (of `cancelled`)
 - `moves`: zetten in SAN, bv. `["e4", "e5", "Nf3"]`
@@ -98,13 +141,3 @@ GameObject in Unity: **FlutterBridge** met het script `ChessBridge.cs`.
 | Unity → Flutter | `tracking` | `{found}` |
 | Unity → Flutter | `squareTapped` | `{square}` |
 | Unity → Flutter | `error` | `{message}` |
-
-## Testen
-
-```bash
-cd chess
-flutter analyze
-flutter test
-```
-
-Zonder Unity-export staat `useAr = false` in `chess/lib/config.dart`. Het speelscherm toont dan een 2D-bord, zodat je alles (behalve AR) al op een emulator kan testen.
