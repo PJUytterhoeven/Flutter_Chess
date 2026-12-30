@@ -24,29 +24,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _editName(Player player) async {
-    final controller = TextEditingController(text: player.displayName);
     final newName = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Spelersnaam'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuleren'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Opslaan'),
-          ),
-        ],
-      ),
+      builder: (context) => _EditNameDialog(currentName: player.displayName),
     );
-    controller.dispose();
 
     if (newName == null || newName.length < 2) return;
     await playerRepository.updateDisplayName(newName);
@@ -129,6 +110,51 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Dialoog om de spelersnaam aan te passen.
+/// De dialoog ruimt zijn controller zelf op, zodat die blijft bestaan
+/// tot het venster helemaal gesloten is.
+class _EditNameDialog extends StatefulWidget {
+  final String currentName;
+
+  const _EditNameDialog({required this.currentName});
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final nameController = TextEditingController(text: widget.currentName);
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Spelersnaam'),
+      content: TextField(
+        controller: nameController,
+        autofocus: true,
+        decoration: const InputDecoration(border: OutlineInputBorder()),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annuleren'),
+        ),
+        FilledButton(
+          onPressed: () =>
+              Navigator.of(context).pop(nameController.text.trim()),
+          child: const Text('Opslaan'),
+        ),
+      ],
     );
   }
 }
